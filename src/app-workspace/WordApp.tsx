@@ -323,6 +323,12 @@ export const WordApp: React.FC<WordAppProps> = ({
       setSelectedMutualSessionId(mutualParam.trim());
       setPaymentInitialMode('mutual-trust');
       setActiveTab('payments');
+      return;
+    }
+    const payParam = params.get('pay');
+    if (payParam && payParam.trim().length >= 3) {
+      setPaymentInitialMode('scan-pay');
+      setActiveTab('payments');
     }
   }, []);
 
@@ -692,6 +698,20 @@ export const WordApp: React.FC<WordAppProps> = ({
                   }}
                 />
               )}
+            </div>
+          ) : !wallet ? (
+            <div className="mx-auto max-w-lg rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
+              <h2 className="text-lg font-semibold text-white">Wallet setup required</h2>
+              <p className="mt-2 text-sm text-white/70">
+                Your account does not have a linked wallet yet. Connect or create a wallet to access the payment workspace.
+              </p>
+              <button
+                type="button"
+                onClick={() => setStep('wallet-setup')}
+                className="mt-5 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-black hover:bg-emerald-400"
+              >
+                Set up wallet
+              </button>
             </div>
           ) : (
             wallet && (

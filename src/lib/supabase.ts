@@ -25,4 +25,5 @@ export const supabase = createClient<Database>(
   }
 );
 
+export const SUPABASE_PUBLISHABLE_KEY = supabasePublishableKey;
 export const SUPABASE_FUNCTIONS_BASE = `${supabaseUrl}/functions/v1`;

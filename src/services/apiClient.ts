@@ -1,4 +1,4 @@
-import { SUPABASE_FUNCTIONS_BASE, supabase } from '../lib/supabase';
+import { SUPABASE_FUNCTIONS_BASE, SUPABASE_PUBLISHABLE_KEY, supabase } from '../lib/supabase';
 import { isTransientNetworkOrServerError, retryWithBackoff } from './reliabilityService';
 
 export class ApiError extends Error {
@@ -54,7 +54,7 @@ export async function callEdgeFunction<T>(
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${session.access_token}`,
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '',
+        apikey: SUPABASE_PUBLISHABLE_KEY,
       };
       if (options.idempotencyKey) {
         headers['x-idempotency-key'] = options.idempotencyKey;

@@ -76,11 +76,18 @@ export const App: React.FC = () => {
         });
 
         if (primaryWallet) {
+          const validNetworks: WalletState['network'][] = ['Testnet', 'Base Sepolia', 'Polygon Amoy'];
+          const rawNet = primaryWallet.network ?? profile?.default_network;
+          const hydratedNetwork: WalletState['network'] = validNetworks.includes(
+            rawNet as WalletState['network']
+          )
+            ? (rawNet as WalletState['network'])
+            : 'Testnet';
           setWallet({
             id: primaryWallet.id,
             address: primaryWallet.address,
             method: primaryWallet.method as WalletState['method'],
-            network: 'Testnet',
+            network: hydratedNetwork,
             recoveryBackedUp: primaryWallet.recovery_backed_up,
             isVerified: primaryWallet.is_verified,
           });
