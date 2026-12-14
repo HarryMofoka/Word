@@ -101,7 +101,7 @@ Stablecoins (`USDT`) have become the global settlement rail for cross-border com
 
 ### 4.2 Self-Custodial & Profile-Linked Wallet Setup
 - **4 Flexible Onboarding Paths ([WalletSetup.tsx](./WalletSetup.tsx), [wdkWalletService.ts](./wdkWalletService.ts), [recipientDirectoryService.ts](./recipientDirectoryService.ts)):**
-  1. **Instant Profile-Linked Wallet (Simulated Mock Data):** Generates a cryptographic EVM address linked directly to the user's profile (`displayName` and `email`), pre-funded with simulated `USDT` (e.g., `400.00 USDT` for `mofokaharry@gmail.com` or `2,500.00 USDT` default sandbox balance) and `1.5000 ETH` gas, emitting real-time live notifications.
+  1. **Instant Profile-Linked Wallet (Simulated Mock Data):** Generates a cryptographic EVM address linked directly to the user's profile (`displayName` and `email`), pre-funded with simulated `USDT` (e.g., `400.00 USDT` for `demo-owner@word.example` or `2,500.00 USDT` default sandbox balance) and `1.5000 ETH` gas, emitting real-time live notifications.
   2. **Create New Self-Custodial Wallet (Tether WDK):** Generates a fresh 12-word BIP-39 mnemonic locally in browser memory via `@tetherto/wdk` and steps through recovery phrase verification.
   3. **Connect Existing Browser Wallet (EIP-1193):** Connects MetaMask, Rabby, or any injected provider and switches/adds supported EVM testnets (`Testnet / Sepolia`, `Base Sepolia`, `Polygon Amoy`).
   4. **Import Recovery Phrase:** Restores an existing 12-word or 24-word BIP-39 phrase locally.

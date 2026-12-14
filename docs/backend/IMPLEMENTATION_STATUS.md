@@ -17,8 +17,8 @@
 
 ## Environment Variables for Vercel Free
 Set these in Vercel Project Settings -> Environment Variables:
-- `VITE_SUPABASE_URL=https://jbfefrxzawzbeixjbtmo.supabase.co`
-- `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_KarTRQF097bPNrxYPXWayQ_5yNY9XgP`
+- `VITE_SUPABASE_URL=https://your-project.supabase.co`
+- `VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key`
 
 ## Manual Configuration Notes
 - **Supabase Auth Redirect URLs:** Add your Vercel production/preview URLs in Supabase Dashboard -> Authentication -> URL Configuration.

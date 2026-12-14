@@ -1,9 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database';
 
-const DEFAULT_SUPABASE_URL = 'https://jbfefrxzawzbeixjbtmo.supabase.co';
+const DEFAULT_SUPABASE_URL = 'https://example.supabase.co';
 const DEFAULT_SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_KarTRQF097bPNrxYPXWayQ_5yNY9XgP';
+  'sb_publishable_demo_placeholder_key';
 
 const envUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
 const envKey =
