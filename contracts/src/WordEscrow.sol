@@ -51,6 +51,15 @@ contract WordEscrow is IWordMutualTrust {
     error InvalidAmount();
     error TransferFailed();
 
+    event EscrowDisputed(bytes32 indexed escrowId, address indexed raisedBy);
+    event EscrowResolved(
+        bytes32 indexed escrowId,
+        address indexed recipient,
+        uint256 recipientShare,
+        address indexed sender,
+        uint256 senderRefund
+    );
+
     modifier nonReentrant() {
         if (_locked != 1) revert ReentrancyBlocked();
         _locked = 2;
@@ -126,6 +135,41 @@ contract WordEscrow is IWordMutualTrust {
         rec.state = EscrowState.Refunded;
         _payout(rec.token, rec.sender, rec.amountAtomic);
         emit MutualEscrowRefunded(escrowId, rec.sender, rec.amountAtomic);
+    }
+
+    /**
+     * @notice Allows either sender or recipient to freeze a funded escrow into Disputed state.
+     */
+    function raiseDispute(bytes32 escrowId) external nonReentrant {
+        EscrowRecord storage rec = escrows[escrowId];
+        if (rec.state != EscrowState.Funded) revert InvalidState();
+        if (msg.sender != rec.sender && msg.sender != rec.recipient) revert Unauthorized();
+
+        rec.state = EscrowState.Disputed;
+        emit EscrowDisputed(escrowId, msg.sender);
+    }
+
+    /**
+     * @notice Allows the designated arbiter to resolve a disputed escrow by splitting funds
+     *         between recipient and sender.
+     */
+    function resolveDispute(bytes32 escrowId, uint256 recipientShareAtomic) external nonReentrant {
+        EscrowRecord storage rec = escrows[escrowId];
+        if (rec.state != EscrowState.Disputed) revert InvalidState();
+        if (msg.sender != arbiter) revert Unauthorized();
+        if (recipientShareAtomic > rec.amountAtomic) revert InvalidAmount();
+
+        uint256 senderRefund = rec.amountAtomic - recipientShareAtomic;
+        rec.state = EscrowState.Resolved;
+
+        if (recipientShareAtomic > 0) {
+            _payout(rec.token, rec.recipient, recipientShareAtomic);
+        }
+        if (senderRefund > 0) {
+            _payout(rec.token, rec.sender, senderRefund);
+        }
+
+        emit EscrowResolved(escrowId, rec.recipient, recipientShareAtomic, rec.sender, senderRefund);
     }
 
     function _payout(address token, address to, uint256 amount) private {
