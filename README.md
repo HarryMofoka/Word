@@ -94,13 +94,13 @@ Stablecoins (`USDT`) have become the global settlement rail for cross-border com
 ## 4. Core Product Flows & User Journey
 
 ### 4.1 Hardened Sign-Up & Owner Face Scan Pre-Enrollment
-- **Multi-Check Registration ([AuthPages.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/components/pages/AuthPages.tsx), [authService.ts](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/services/authService.ts)):**
+- **Multi-Check Registration ([AuthPages.tsx](./AuthPages.tsx), [authService.ts](./authService.ts)):**
   - Enforces full first + last name validation, strict email syntax checks, 0–5 live password strength meter (length, uppercase, lowercase, numbers, special characters), password confirmation matching, and custody/terms acknowledgement.
 - **In-Signup Biometric Owner Face Scan:**
   - During account creation, the owner can capture their live face scan (via WebRTC camera or deterministic biometric enrollment) to extract a 128-point facial descriptor and `SHA-256` commitment hash (`0x...`), persisted to their profile immediately upon authentication.
 
 ### 4.2 Self-Custodial & Profile-Linked Wallet Setup
-- **4 Flexible Onboarding Paths ([WalletSetup.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/app-workspace/components/WalletSetup.tsx), [wdkWalletService.ts](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/services/wdkWalletService.ts), [recipientDirectoryService.ts](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/services/recipientDirectoryService.ts)):**
+- **4 Flexible Onboarding Paths ([WalletSetup.tsx](./WalletSetup.tsx), [wdkWalletService.ts](./wdkWalletService.ts), [recipientDirectoryService.ts](./recipientDirectoryService.ts)):**
   1. **Instant Profile-Linked Wallet (Simulated Mock Data):** Generates a cryptographic EVM address linked directly to the user's profile (`displayName` and `email`), pre-funded with simulated `USDT` (e.g., `400.00 USDT` for `mofokaharry@gmail.com` or `2,500.00 USDT` default sandbox balance) and `1.5000 ETH` gas, emitting real-time live notifications.
   2. **Create New Self-Custodial Wallet (Tether WDK):** Generates a fresh 12-word BIP-39 mnemonic locally in browser memory via `@tetherto/wdk` and steps through recovery phrase verification.
   3. **Connect Existing Browser Wallet (EIP-1193):** Connects MetaMask, Rabby, or any injected provider and switches/adds supported EVM testnets (`Testnet / Sepolia`, `Base Sepolia`, `Polygon Amoy`).
@@ -109,7 +109,7 @@ Stablecoins (`USDT`) have become the global settlement rail for cross-border com
   - Every registered wallet signs a server-issued nonce challenge (`wallet-challenge` Edge Function), proving private-key ownership via `ethers.verifyMessage`.
 
 ### 4.3 Recipient Search, Receiver Confirmation & Risk-Adaptive Friction
-- **Search or Paste Address ([PaymentPayFlow.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/app-workspace/components/payments/PaymentPayFlow.tsx), [recipientDirectoryService.ts](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/services/recipientDirectoryService.ts)):**
+- **Search or Paste Address ([PaymentPayFlow.tsx](./PaymentPayFlow.tsx), [recipientDirectoryService.ts](./recipientDirectoryService.ts)):**
   - Users can search the directory by **Name**, **Surname**, **Email**, or paste any **`0x...` wallet address**, and filter recipients by risk tier (*All*, *Clean Record*, *Moderate Caution*, *Bad Track Record / High Disputes*).
 - **Receiver Identity Preview:**
   - Displays the receiver's **Name**, **Surname**, **Profile Image (Avatar)**, **Wallet Address**, **Trust Score (`0–100`)**, **Completed Transactions**, and **Disputes Raised**.
@@ -134,16 +134,16 @@ Stablecoins (`USDT`) have become the global settlement rail for cross-border com
       5. **Mandatory 8s–10s Cooling-Off Countdown Timer:** Enforces an extra waiting period with a live countdown bar before the **Send Stablecoin (USDT)** button unlocks.
 
 ### 4.4 Bilateral Mutual Trust Verification & EIP-712 Co-Signing
-- For high-stakes peer-to-peer agreements ([MutualTrustFlow.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/app-workspace/components/mutual-trust/MutualTrustFlow.tsx), [mutualTrustService.ts](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/services/mutualTrustService.ts)):
+- For high-stakes peer-to-peer agreements ([MutualTrustFlow.tsx](./MutualTrustFlow.tsx), [mutualTrustService.ts](./mutualTrustService.ts)):
   1. **Session Invitation:** Sender or recipient creates a bilateral session bound to exact payment parameters (`sender`, `recipient`, `amountAtomic`, `token`, `chainId`, `purpose`).
   2. **Independent Biometric Liveness (Veriff + Local Liveness):** Both parties complete facial verification.
   3. **Sanitized Report Exchange:** Both peers inspect each other's verification report (liveness status, confidence band, wallet control proof, and dispute count) without ever exposing raw photos or identity documents.
   4. **Dual EIP-712 Co-Signing:** Both parties sign the `WordMutualTrustApproval` typed-data payload over the canonical transaction hash (`keccak256`). Execution unlocks only when both signatures are cryptographically verified.
 
 ### 4.5 On-Chain Stablecoin Settlement, Live Notifications & Dispute Vault
-- **Real-Time Live Notifications ([WordApp.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/app-workspace/WordApp.tsx)):**
+- **Real-Time Live Notifications ([WordApp.tsx](./WordApp.tsx)):**
   - Every action (Wallet Created & Linked, Receiver Confirmed, Dispute History Walked Through, Passkey Verified, Cooling-Off Timer Started, Stablecoin Sent & Confirmed) triggers an instant floating toast notification and logs to the **Notifications** feed.
-- **Accountability & Dispute Vault ([AccountabilityHub.tsx](file:///c:/Users/mofok/OneDrive/Desktop/Word/src/app-workspace/components/accountability/AccountabilityHub.tsx)):**
+- **Accountability & Dispute Vault ([AccountabilityHub.tsx](./AccountabilityHub.tsx)):**
   - Completed and pending transactions are stored in the **Records** hub, where users can inspect on-chain hashes, view bilateral Mutual Trust receipts, raise structured disputes, and attach timestamped evidence items.
 
 ---
@@ -235,7 +235,7 @@ stateDiagram-v2
 
 ## 6. Database Schema & Row-Level Security (Supabase PostgreSQL)
 
-All database migrations live in [`supabase/migrations/`](file:///c:/Users/mofok/OneDrive/Desktop/Word/supabase/migrations) and enforce strict Row-Level Security (`RLS`) on every table:
+All database migrations live in [`supabase/migrations/`](./migrations) and enforce strict Row-Level Security (`RLS`) on every table:
 
 1. **`public.profiles`**: User profile metadata (`display_name`, `email`, `default_network`, `onboarding_completed`, and `preferences` JSONB including Owner Face Scan commitment and simulated balance configuration).
 2. **`public.wallets`**: Registered self-custodial wallets (`address`, `network`, `method`, `is_verified`, `recovery_backed_up`, `is_primary`).
@@ -254,7 +254,7 @@ All database migrations live in [`supabase/migrations/`](file:///c:/Users/mofok/
 
 ## 7. Serverless API Layer (14 Supabase Edge Functions)
 
-Every Edge Function in [`supabase/functions/`](file:///c:/Users/mofok/OneDrive/Desktop/Word/supabase/functions) enforces JWT authentication (`requireAuth`), per-user rate limiting (`enforceRateLimit`), strict CORS validation (`handleCors`), and structured input sanitization:
+Every Edge Function in [`supabase/functions/`](./functions) enforces JWT authentication (`requireAuth`), per-user rate limiting (`enforceRateLimit`), strict CORS validation (`handleCors`), and structured input sanitization:
 
 | Edge Function | Purpose |
 | :--- | :--- |
@@ -269,7 +269,7 @@ Every Edge Function in [`supabase/functions/`](file:///c:/Users/mofok/OneDrive/D
 | **`transactions`** | Lists and filters the authenticated user's sent and received transactions. |
 | **`disputes`** | Files dispute cases, attaches evidence records, and updates dispute lifecycle states. |
 | **`notifications`** | Lists user notifications and marks individual or all notifications as read. |
-| **`qvac-evaluate`** | Server-side companion endpoint for structured risk explanation and audit logging alongside the local QVAC assistant. |
+| **`assistant`** | Server-side companion endpoint for structured risk explanation and audit logging alongside the local QVAC assistant. |
 | **`identity-verification`** | Creates Veriff verification sessions, processes HMAC-SHA256 signed Veriff webhooks, and records sanitized liveness outcomes. |
 | **`mutual-trust`** | Orchestrates bilateral Mutual Trust sessions, exchanges sanitized counterparty reports, and verifies dual EIP-712 typed-data signatures. |
 
@@ -286,7 +286,7 @@ Every Edge Function in [`supabase/functions/`](file:///c:/Users/mofok/OneDrive/D
 4. **Independent On-Chain Receipt Verification**
    - Client-reported transaction statuses are never trusted blindly. The `receipt-verify` Edge Function independently queries the EVM RPC node and parses the ERC-20 `Transfer(address,address,uint256)` event log before marking a payment as `confirmed`.
 5. **Hardened Web & API Security Headers**
-   -Configured in [`vercel.json`](file:///c:/Users/mofok/OneDrive/Desktop/Word/vercel.json) and [`cors.ts`](file:///c:/Users/mofok/OneDrive/Desktop/Word/supabase/functions/_shared/cors.ts): `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(self)`.
+   -Configured in [`vercel.json`](./vercel.json) and [`cors.ts`](./cors.ts): `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(self)`.
 
 ---
 
@@ -374,8 +374,8 @@ cp .env.example .env.local
 Configure the variables in `.env.local`:
 
 ```env
-VITE_SUPABASE_URL=https://jbfefrxzawzbeixjbtmo.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_KarTRQF097bPNrxYPXWayQ_5yNY9XgP
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 
 # Server-Only Supabase Edge Function Secrets (Never prefix with VITE_)
 VERIFF_API_KEY=your-veriff-api-key
@@ -414,10 +414,10 @@ npm run build
 
 ### Frontend Deployment (Vercel)
 1. Push commits to the `main` branch on GitHub (`https://github.com/HarryMofoka/Word`).
-2. Vercel automatically runs `npm run build` (`tsc -b && vite build`) and serves the `dist/` output with the security headers and SPA rewrites defined in [`vercel.json`](file:///c:/Users/mofok/OneDrive/Desktop/Word/vercel.json).
+2. Vercel automatically runs `npm run build` (`tsc -b && vite build`) and serves the `dist/` output with the security headers and SPA rewrites defined in [`vercel.json`](./vercel.json).
 3. (Optional) In Vercel **Project Settings -> Environment Variables**, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
 ### Backend Deployment (Supabase)
 - **Database Migrations:** Applied to project `jbfefrxzawzbeixjbtmo` via `supabase/migrations/`.
-- **Edge Functions:** Deployed via the Supabase MCP / CLI (`identity-verification`, `mutual-trust`, `payment-prepare`, `receipt-verify`, `payment-agreements`, `wallet-challenge`, `payment-requests`, `recipient-verify`, `risk-assess`, `transactions`, `disputes`, `notifications`, `profile`, `qvac-evaluate`).
+- **Edge Functions:** Deployed via the Supabase MCP / CLI (`identity-verification`, `mutual-trust`, `payment-prepare`, `receipt-verify`, `payment-agreements`, `wallet-challenge`, `payment-requests`, `recipient-verify`, `risk-assess`, `transactions`, `disputes`, `notifications`, `profile`, `assistant`).
 
