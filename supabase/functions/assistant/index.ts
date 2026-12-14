@@ -102,18 +102,41 @@ Deno.serve(async (req: Request) => {
 
       if (uErr) throw new AppError(500, 'MESSAGE_SAVE_FAILED', uErr.message);
 
-      const [{ count: txCount }, { count: riskCount }] = await Promise.all([
-        adminClient
-          .from('transactions')
-          .select('id', { count: 'exact', head: true })
-          .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`),
-        adminClient
-          .from('risk_assessments')
-          .select('id', { count: 'exact', head: true })
-          .eq('user_id', user.id),
-      ]);
+      const [{ count: txCount }, { count: riskCount }, { data: recentTx }, { data: recentRisks }] =
+        await Promise.all([
+          adminClient
+            .from('transactions')
+            .select('id', { count: 'exact', head: true })
+            .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`),
+          adminClient
+            .from('risk_assessments')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id),
+          adminClient
+            .from('transactions')
+            .select('status, amount_numeric, token_symbol, network')
+            .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
+            .order('created_at', { ascending: false })
+            .limit(3),
+          adminClient
+            .from('risk_assessments')
+            .select('risk_level, score')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(3),
+        ]);
 
-      const contextSummary = `Account snapshot: ${txCount ?? 0} recorded transactions and ${riskCount ?? 0} risk checks on file.`;
+      const highRiskCount = (recentRisks ?? []).filter(
+        (r: { risk_level?: string }) => r.risk_level === 'high' || r.risk_level === 'critical'
+      ).length;
+      const latestTx = (recentTx ?? [])[0] as
+        | { status?: string; amount_numeric?: number; token_symbol?: string; network?: string }
+        | undefined;
+      const latestTxSummary = latestTx
+        ? ` Latest payment: ${latestTx.amount_numeric ?? 0} ${latestTx.token_symbol ?? 'USDT'} on ${latestTx.network ?? 'Testnet'} (${latestTx.status ?? 'unknown'}).`
+        : '';
+
+      const contextSummary = `Account snapshot: ${txCount ?? 0} recorded transactions, ${riskCount ?? 0} risk checks (${highRiskCount} recent high-risk alerts).${latestTxSummary}`;
       const replyContent = buildAssistantReply(messageText, contextSummary);
 
       const { data: assistantMsg, error: aErr } = await adminClient
