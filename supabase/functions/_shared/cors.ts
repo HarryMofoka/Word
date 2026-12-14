@@ -34,9 +34,6 @@ export function resolveAllowedOrigin(
   if (allowlist.includes(normalized)) {
     return normalized;
   }
-  if (!allowedOrigins && /^https:\/\/[a-zA-Z0-9-]+\.vercel\.app$/i.test(normalized)) {
-    return normalized;
-  }
   return null;
 }
 
@@ -56,7 +53,7 @@ export function buildCorsHeaders(
   const matchedOrigin = resolveAllowedOrigin(origin, allowedOrigins);
 
   const headers: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-idempotency-key',
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -72,7 +69,7 @@ export function buildCorsHeaders(
 
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': DEFAULT_ALLOWED_ORIGINS[0],
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-idempotency-key',
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   Vary: 'Origin',
   ...securityHeaders,

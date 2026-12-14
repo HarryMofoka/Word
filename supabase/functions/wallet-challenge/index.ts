@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
+import { verifyMessage } from 'npm:ethers@6.13.4';
 import { handleCors } from '../_shared/cors.ts';
 import { requireAuth } from '../_shared/auth.ts';
 import { AppError, errorResponse, jsonResponse } from '../_shared/errors.ts';
@@ -122,6 +123,22 @@ Deno.serve(async (req: Request) => {
 
       if (!/^0x[a-fA-F0-9]{130}$/.test(signature)) {
         throw new AppError(400, 'INVALID_SIGNATURE', 'Signature must be a valid 65-byte hex ECDSA signature.');
+      }
+
+      // Recover the ECDSA signer from the issued challenge message and match against challenge.address.
+      let recoveredAddress: string;
+      try {
+        recoveredAddress = verifyMessage(String(challenge.message), signature);
+      } catch {
+        throw new AppError(400, 'INVALID_SIGNATURE', 'Unable to recover ECDSA signer from signature.');
+      }
+
+      if (recoveredAddress.toLowerCase() !== String(challenge.address).toLowerCase()) {
+        throw new AppError(
+          403,
+          'SIGNER_MISMATCH',
+          'Recovered signature address does not match the challenged wallet address.'
+        );
       }
 
       if (new Date(challenge.expires_at).getTime() < Date.now()) {

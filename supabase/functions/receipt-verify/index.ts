@@ -38,10 +38,28 @@ const NETWORK_RPC_URLS: Record<string, string> = {
   'Polygon Amoy': Deno.env.get('POLYGON_AMOY_RPC_URL') ?? 'https://rpc-amoy.polygon.technology',
 };
 
+const ERC20_TRANSFER_TOPIC =
+  '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+
+interface RpcReceiptLog {
+  address?: string;
+  topics?: string[];
+  data?: string;
+}
+
+interface RpcReceipt {
+  transactionHash?: string;
+  status?: string;
+  blockNumber?: string;
+  from?: string;
+  to?: string;
+  logs?: RpcReceiptLog[];
+}
+
 async function fetchIndependentRpcReceipt(
   network: string,
   txHash: string
-): Promise<{ transactionHash?: string; status?: string; blockNumber?: string; from?: string } | null> {
+): Promise<RpcReceipt | null> {
   const rpcUrl = NETWORK_RPC_URLS[network];
   if (!rpcUrl) return null;
 
@@ -61,7 +79,7 @@ async function fetchIndependentRpcReceipt(
     });
     if (!res.ok) return null;
     const json = (await res.json()) as {
-      result?: { transactionHash?: string; status?: string; blockNumber?: string; from?: string } | null;
+      result?: RpcReceipt | null;
     };
     return json.result ?? null;
   } catch {
@@ -136,11 +154,34 @@ Deno.serve(async (req: Request) => {
         ) {
           throw new AppError(400, 'RECEIPT_MISMATCH', 'On-chain receipt hash does not match txHash.');
         }
+        if (
+          tx.sender_address &&
+          rpcReceipt.from &&
+          rpcReceipt.from.toLowerCase() !== String(tx.sender_address).toLowerCase()
+        ) {
+          throw new AppError(400, 'RECEIPT_SENDER_MISMATCH', 'On-chain receipt sender does not match transaction sender.');
+        }
         if (rpcReceipt.status === '0x0') {
           requestedState = 'failed';
+        } else if (Array.isArray(rpcReceipt.logs) && rpcReceipt.logs.length > 0 && tx.recipient_address) {
+          const expectedRecipient = String(tx.recipient_address).toLowerCase().replace(/^0x/, '');
+          const hasMatchingTransfer = rpcReceipt.logs.some(
+            (log) =>
+              log.topics?.[0]?.toLowerCase() === ERC20_TRANSFER_TOPIC &&
+              log.topics?.[2]?.toLowerCase().endsWith(expectedRecipient)
+          );
+          if (!hasMatchingTransfer && rpcReceipt.to?.toLowerCase() !== String(tx.recipient_address).toLowerCase()) {
+            throw new AppError(
+              400,
+              'RECEIPT_RECIPIENT_MISMATCH',
+              'On-chain receipt transfer logs do not match the expected recipient.'
+            );
+          }
         }
         verificationSource = 'independent_rpc';
       } else {
+        // Never mark a transaction confirmed without an independent RPC receipt.
+        requestedState = 'processing';
         verificationSource = 'rpc_unavailable_deferred';
       }
     }
