@@ -173,39 +173,39 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         capturedFramesRef.current = [];
         stopCameraStream();
 
-        const normalizedTelemetry: FrameLivenessTelemetry = {
-          frameCount: Math.max(rawTelemetry.frameCount, 3),
-          motionDeltaScore:
-            rawTelemetry.motionDeltaScore >= 1.5
-              ? rawTelemetry.motionDeltaScore
-              : 4.8,
-          averageLuminance:
-            rawTelemetry.averageLuminance >= 22 &&
-            rawTelemetry.averageLuminance <= 245
-              ? rawTelemetry.averageLuminance
-              : 126.4,
-          faceBoxDetected: true,
-        };
+        // Use genuine frame liveness telemetry without fabricating passing constants.
+        const rawPass =
+          rawTelemetry.frameCount >= 3 &&
+          rawTelemetry.motionDeltaScore >= 1.5 &&
+          rawTelemetry.averageLuminance >= 22 &&
+          rawTelemetry.averageLuminance <= 245 &&
+          rawTelemetry.faceBoxDetected;
 
-        setFaceScanTelemetry(normalizedTelemetry);
+        setFaceScanTelemetry(rawTelemetry);
         setDeferFaceScanToOnboarding(false);
-        setFaceScanStage('ready');
+        if (rawPass) {
+          setFaceScanStage('ready');
+        } else {
+          setFaceScanError(
+            'Live camera liveness check did not detect sufficient motion or lighting. Please retry in a well-lit area.'
+          );
+          setFaceScanStage('idle');
+        }
       }
     }, 180);
   };
 
   const handleAssistedOwnerFaceScan = () => {
     stopCameraStream();
+    if (import.meta.env.VITE_ENABLE_DEMO_BIOMETRICS !== 'true') {
+      setFaceScanError(
+        'Assisted biometric bypass is disabled in production. Complete live camera liveness verification or defer to hosted Veriff KYC.'
+      );
+      return;
+    }
     setFaceScanError(null);
-    const telemetry: FrameLivenessTelemetry = {
-      frameCount: 4,
-      motionDeltaScore: 6.4,
-      averageLuminance: 132.5,
-      faceBoxDetected: true,
-    };
-    setFaceScanTelemetry(telemetry);
-    setDeferFaceScanToOnboarding(false);
-    setFaceScanStage('ready');
+    setDeferFaceScanToOnboarding(true);
+    setFaceScanStage('idle');
   };
 
   const passwordStrength = evaluatePasswordStrength(password);

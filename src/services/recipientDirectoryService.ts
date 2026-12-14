@@ -108,7 +108,9 @@ function createAvatarDataUri(
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-export const HARRY_MOFOKA_EMAIL = 'mofokaharry@gmail.com';
+export const HARRY_MOFOKA_EMAIL =
+  (import.meta.env.VITE_DEMO_OWNER_EMAIL as string | undefined)?.trim() ||
+  'demo-owner@word.example';
 export const HARRY_MOFOKA_PRIMARY_WALLET = '0x3B5082b903A3ddC2A19d9aa660d6dE1715ed415e';
 export const HARRY_MOFOKA_WALLET_ADDRESSES = [
   '0x3B5082b903A3ddC2A19d9aa660d6dE1715ed415e',
